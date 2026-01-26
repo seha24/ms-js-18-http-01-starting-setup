@@ -7,14 +7,24 @@ const fetchButton = document.querySelector('#available-posts button');
 const postList = document.querySelector('ul');
 
 function sendHttpRequest(method, url, data) {
-  const promise = new Promise((resolve, rejcet) => {
+  const promise = new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
 
     xhr.open(method, url);
     xhr.responseType = 'json';
 
     xhr.onload = function () {
-      resolve(xhr.response);
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(xhr.response);
+      } else {
+        reject(new Error('MyCustomErrorMsg: something went wrong!'));
+      }
+    };
+
+    xhr.onerror = function () {
+      // console.log(xhr.response);
+      // console.log(xhr.status);
+      reject(new Error('something went wrong!'));
     };
 
     xhr.send(JSON.stringify(data));
@@ -24,16 +34,21 @@ function sendHttpRequest(method, url, data) {
 }
 
 async function fetchPosts() {
-  const responseData = await sendHttpRequest('GET', 'https://jsonplaceholder.typicode.com/posts');
+  try {
+    // const responseData = await sendHttpRequest('GET', 'https://jsonplaceholder.typicode.com/pos'); //WILL-FAIL
+    const responseData = await sendHttpRequest('GET', 'https://jsonplaceholder.typicode.com/posts');
 
-  const listOfPosts = responseData;
+    const listOfPosts = responseData;
 
-  for (const post of listOfPosts) {
-    const postEl = document.importNode(postTemplate.content, true);
-    postEl.querySelector('h2').textContent = post.title.toUpperCase();
-    postEl.querySelector('p').textContent = post.body;
-    postEl.querySelector('li').id = post.id;
-    listElement.append(postEl);
+    for (const post of listOfPosts) {
+      const postEl = document.importNode(postTemplate.content, true);
+      postEl.querySelector('h2').textContent = post.title.toUpperCase();
+      postEl.querySelector('p').textContent = post.body;
+      postEl.querySelector('li').id = post.id;
+      listElement.append(postEl);
+    }
+  } catch (error) {
+    alert(error.message);
   }
 }
 
