@@ -7,7 +7,8 @@ const fetchButton = document.querySelector('#available-posts button');
 const postList = document.querySelector('ul');
 
 function sendHttpRequest(method, url, data) {
-  const promise = new Promise((resolve, reject) => {
+  // const promise = new Promise((resolve, reject) => {
+  /*
     const xhr = new XMLHttpRequest();
 
     xhr.open(method, url);
@@ -28,9 +29,14 @@ function sendHttpRequest(method, url, data) {
     };
 
     xhr.send(JSON.stringify(data));
-  });
+  */
 
-  return promise;
+  // });
+  // return promise;
+
+  return fetch(url).then((response) => {
+    return response.json();
+  });
 }
 
 async function fetchPosts() {
