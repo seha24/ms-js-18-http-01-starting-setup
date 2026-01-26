@@ -19,7 +19,7 @@ function sendHttpRequest(method, url, data) {
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(xhr.response);
       } else {
-        reject(new Error('MyCustomErrorMsg: something went wrong!'));
+        reject(new Error('MyCustomErrorMsg-XMLHttpRequest: something went wrong!'));
       }
     };
 
@@ -41,9 +41,21 @@ function sendHttpRequest(method, url, data) {
     headers: {
       'Content-Type': 'application/json',
     },
-  }).then((response) => {
-    return response.json();
-  });
+  })
+    .then((response) => {
+      if (response.status >= 200 && response.status < 300) {
+        return response.json();
+      } else {
+        return response.json().then((errData) => {
+          console.log(errData);
+          throw new Error('something went wrong! -SERVER Side ');
+        });
+      }
+    })
+    .catch((error) => {
+      console.log(error);
+      throw new Error('MyCustomErrorMsg-fetch: something went wrong!');
+    });
 }
 
 async function fetchPosts() {
