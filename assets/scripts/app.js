@@ -37,10 +37,11 @@ function sendHttpRequest(method, url, data) {
 
   return fetch(url, {
     method: method,
-    body: JSON.stringify(data),
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    body: data,
+    // body: JSON.stringify(data),
+    // headers: {
+    //   'Content-Type': 'application/json',
+    // },
   })
     .then((response) => {
       if (response.status >= 200 && response.status < 300) {
@@ -85,7 +86,13 @@ async function createPost(title, content) {
     userId: userId,
   };
 
-  sendHttpRequest('POST', 'https://jsonplaceholder.typicode.com/posts', post);
+  const fd = new FormData();
+  fd.append('title', title);
+  fd.append('body', content);
+  fd.append('userId', userId);
+
+  // sendHttpRequest('POST', 'https://jsonplaceholder.typicode.com/posts', post);
+  sendHttpRequest('POST', 'https://jsonplaceholder.typicode.com/posts', fd);
 }
 
 fetchButton.addEventListener('click', fetchPosts);
